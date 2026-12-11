@@ -1,12 +1,28 @@
-import { Stack } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { Image, Platform, StyleSheet, View } from "react-native";
 
 import { Onboarding, OnboardingContext } from "../components/onboarding";
 import { AuthProvider } from "../contexts/AuthContext";
+import { AppearanceProvider, useAppearance } from "../contexts/AppearanceContext";
 import { loadOnboarding, type OnboardingProfile } from "../services/onboarding";
 
+if (Platform.OS !== "web") {
+  void SplashScreen.preventAutoHideAsync();
+}
+
 export default function RootLayout() {
+  return (
+    <AppearanceProvider>
+      <AppLayout />
+    </AppearanceProvider>
+  );
+}
+
+function AppLayout() {
+  const { colors, isDark } = useAppearance();
   const [profile, setProfile] = useState<OnboardingProfile | null | undefined>(undefined);
 
   useEffect(() => {
@@ -27,42 +43,65 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (profile === undefined) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator color="#153C68" size="large" />
-      </View>
-    );
-  }
+  useEffect(() => {
+    if (profile !== undefined && Platform.OS !== "web") {
+      SplashScreen.hide();
+    }
+  }, [profile]);
 
-  if (profile === null) return <Onboarding onComplete={setProfile} />;
+  const navigationTheme = isDark ? DarkTheme : DefaultTheme;
+  const theme = {
+    ...navigationTheme,
+    colors: {
+      ...navigationTheme.colors,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      primary: colors.accent,
+    },
+  };
 
   return (
-    <OnboardingContext.Provider value={profile}>
-      <AuthProvider>
-        <Stack
-          screenOptions={{
-            headerStyle: {
-              backgroundColor: "#FFFFFF",
-            },
-            headerTintColor: "#153C68",
-            contentStyle: {
-              backgroundColor: "#F6F8FC",
-            },
-          }}
-        >
-          <Stack.Screen name="index" options={{ title: "Korea LMS" }} />
-          <Stack.Screen name="login" options={{ title: "Login" }} />
-          <Stack.Screen name="register" options={{ title: "Daftar Akun" }} />
-          <Stack.Screen name="profile" options={{ title: "Profil Saya" }} />
-          <Stack.Screen name="course/[id]" options={{ title: "Kurikulum" }} />
-          <Stack.Screen name="lesson/[id]" options={{ title: "Pelajaran" }} />
-        </Stack>
-      </AuthProvider>
-    </OnboardingContext.Provider>
+    <ThemeProvider value={theme}>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      {profile === undefined ? (
+        <View style={styles.loading}>
+          <Image
+            accessibilityLabel="Logo Sarang"
+            source={require("../../assets/images/sarang-splash.png")}
+            style={styles.splashImage}
+            resizeMode="contain"
+          />
+        </View>
+      ) : profile === null ? (
+        <Onboarding onComplete={setProfile} />
+      ) : (
+        <OnboardingContext.Provider value={profile}>
+          <AuthProvider>
+            <Stack
+              screenOptions={{
+                headerStyle: { backgroundColor: colors.surface },
+                headerTintColor: colors.text,
+                contentStyle: { backgroundColor: colors.background },
+              }}
+            >
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="login" options={{ title: "Login" }} />
+              <Stack.Screen name="register" options={{ title: "Daftar Akun" }} />
+              <Stack.Screen name="membership" options={{ title: "Membership" }} />
+              <Stack.Screen name="study-topic/[topic]" options={{ title: "Study" }} />
+              <Stack.Screen name="course/[id]" options={{ title: "Kurikulum" }} />
+              <Stack.Screen name="lesson/[id]" options={{ title: "Pelajaran" }} />
+            </Stack>
+          </AuthProvider>
+        </OnboardingContext.Provider>
+      )}
+    </ThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, justifyContent: "center", backgroundColor: "#F6F8FC" },
+  loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  splashImage: { width: 176, height: 176 },
 });

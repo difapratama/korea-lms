@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { levels, onboardingCopy } from "../constants/onboarding";
 import { saveOnboarding, type OnboardingProfile } from "../services/onboarding";
+import { useAppearance, type AppColors } from "@/contexts/AppearanceContext";
 
 const steps = ["intro", "overview", "language", "name", "placement"] as const;
 
@@ -22,6 +23,8 @@ export const OnboardingContext = createContext<OnboardingProfile | null>(null);
 export function Onboarding({ onComplete }: {
   onComplete: (profile: OnboardingProfile) => void;
 }) {
+  const { colors } = useAppearance();
+  const styles = createStyles(colors);
   const [stepIndex, setStepIndex] = useState(0);
   const [language, setLanguage] = useState<OnboardingProfile["language"]>("id");
   const [name, setName] = useState("");
@@ -86,7 +89,7 @@ export function Onboarding({ onComplete }: {
               onChangeText={setName}
               onSubmitEditing={advance}
               placeholder={copy.namePlaceholder}
-              placeholderTextColor="#64748B"
+              placeholderTextColor={colors.secondary}
               returnKeyType="next"
               style={styles.input}
               value={name}
@@ -119,7 +122,7 @@ export function Onboarding({ onComplete }: {
               onPress={advance}
               style={[styles.primary, !canContinue && styles.disabled]}
             >
-              {saving ? <ActivityIndicator color="#FFFFFF" /> : (
+              {saving ? <ActivityIndicator color={colors.onButton} /> : (
                 <Text style={styles.primaryLabel}>{step === "placement" ? copy.finish : copy.next}</Text>
               )}
             </Pressable>
@@ -149,6 +152,8 @@ function Choice({ label, detail, selected, onPress }: {
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useAppearance();
+  const styles = createStyles(colors);
   return (
     <Pressable
       accessibilityRole="radio"
@@ -162,26 +167,26 @@ function Choice({ label, detail, selected, onPress }: {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F6F8FC" },
+const createStyles = (colors: AppColors) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, padding: 24, width: "100%", maxWidth: 520, alignSelf: "center" },
-  brand: { color: "#153C68", fontWeight: "700", fontSize: 19 },
-  counter: { color: "#475569", marginTop: 30 },
+  brand: { color: colors.text, fontWeight: "700", fontSize: 19 },
+  counter: { color: colors.secondary, marginTop: 30 },
   progress: { flexDirection: "row", gap: 6, marginTop: 8, marginBottom: 28 },
-  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: "#CBD5E1" },
-  filled: { backgroundColor: "#2563EB" },
-  title: { color: "#153C68", fontSize: 29, fontWeight: "700", marginBottom: 12 },
-  description: { color: "#475569", fontSize: 16, lineHeight: 23 },
+  segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.track },
+  filled: { backgroundColor: colors.accent },
+  title: { color: colors.text, fontSize: 29, fontWeight: "700", marginBottom: 12 },
+  description: { color: colors.secondary, fontSize: 16, lineHeight: 23 },
   options: { gap: 10, marginTop: 22 },
-  choice: { padding: 15, borderRadius: 12, borderWidth: 1, borderColor: "#CBD5E1", backgroundColor: "#FFFFFF", gap: 4 },
-  selected: { borderColor: "#2563EB", backgroundColor: "#DBEAFE" },
-  choiceLabel: { color: "#153C68", fontSize: 16, fontWeight: "700" },
-  input: { marginTop: 22, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: "#94A3B8", backgroundColor: "#FFFFFF", color: "#0F172A", fontSize: 16 },
-  error: { color: "#B91C1C", marginTop: 12 },
+  choice: { padding: 15, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 4 },
+  selected: { borderColor: colors.accent, backgroundColor: colors.muted },
+  choiceLabel: { color: colors.text, fontSize: 16, fontWeight: "700" },
+  input: { marginTop: 22, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
+  error: { color: colors.danger, marginTop: 12 },
   actions: { marginTop: "auto", paddingTop: 28, gap: 8 },
-  primary: { minHeight: 50, justifyContent: "center", alignItems: "center", borderRadius: 12, backgroundColor: "#153C68" },
-  disabled: { backgroundColor: "#64748B" },
-  primaryLabel: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+  primary: { minHeight: 50, justifyContent: "center", alignItems: "center", borderRadius: 12, backgroundColor: colors.button },
+  disabled: { opacity: 0.65 },
+  primaryLabel: { color: colors.onButton, fontSize: 16, fontWeight: "700" },
   back: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  backLabel: { color: "#153C68", fontWeight: "600" },
+  backLabel: { color: colors.text, fontWeight: "600" },
 });

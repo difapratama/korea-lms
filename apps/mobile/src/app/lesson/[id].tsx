@@ -16,8 +16,11 @@ import { useAuth } from "../../contexts/AuthContext";
 import { ApiError, learningApi } from "../../services/api";
 
 import type { LessonDetail } from "../../types/learning";
+import { useAppearance, type AppColors } from "@/contexts/AppearanceContext";
 
 export default function LessonDetailScreen() {
+  const { colors } = useAppearance();
+  const styles = createStyles(colors);
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { user, loading: authLoading } = useAuth();
@@ -143,7 +146,7 @@ export default function LessonDetailScreen() {
   if (loading || authLoading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#153C68" />
+        <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.loadingText}>Memuat pelajaran...</Text>
       </View>
     );
@@ -252,9 +255,9 @@ export default function LessonDetailScreen() {
               disabled={completed || saving}
             >
               {saving ? (
-                <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.onButton} />
               ) : (
-                <Text style={styles.completeButtonText}>
+              <Text style={[styles.completeButtonText, completed && { color: colors.text }]}>
                   {completed ? "✓ Pelajaran Selesai" : "✓ Tandai Selesai"}
                 </Text>
               )}
@@ -279,10 +282,10 @@ export default function LessonDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F6F8FC",
+    backgroundColor: colors.background,
   },
 
   contentContainer: {
@@ -297,39 +300,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 28,
     gap: 16,
-    backgroundColor: "#F6F8FC",
+    backgroundColor: colors.background,
   },
 
   loadingText: {
     fontSize: 14,
-    color: "#64748B",
+    color: colors.secondary,
   },
 
   label: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#2563EB",
+    color: colors.accent,
     letterSpacing: 1,
   },
 
   title: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
     textAlign: "center",
     lineHeight: 33,
   },
 
   description: {
     fontSize: 14,
-    color: "#64748B",
+    color: colors.secondary,
     textAlign: "center",
     lineHeight: 22,
   },
 
   badge: {
     alignSelf: "flex-start",
-    backgroundColor: "#DBEAFE",
+    backgroundColor: colors.muted,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
@@ -338,11 +341,11 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1D4ED8",
+    color: colors.accent,
   },
 
   card: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
     padding: 20,
     borderRadius: 16,
     elevation: 1,
@@ -350,24 +353,24 @@ const styles = StyleSheet.create({
 
   contentText: {
     fontSize: 16,
-    color: "#334155",
+    color: colors.text,
     lineHeight: 29,
   },
 
   mediaButton: {
-    backgroundColor: "#153C68",
+    backgroundColor: colors.button,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
   },
 
   mediaButtonText: {
-    color: "#FFFFFF",
+    color: colors.onButton,
     fontWeight: "700",
   },
 
   progressCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
     borderRadius: 16,
     padding: 20,
     gap: 14,
@@ -376,34 +379,34 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
   },
 
   progressDescription: {
     fontSize: 14,
-    color: "#64748B",
+    color: colors.secondary,
     lineHeight: 21,
   },
 
   completeButton: {
-    backgroundColor: "#15803D",
+    backgroundColor: colors.button,
     padding: 16,
     borderRadius: 12,
     alignItems: "center",
   },
 
   completedButton: {
-    backgroundColor: "#64748B",
+    backgroundColor: colors.muted,
   },
 
   completeButtonText: {
-    color: "#FFFFFF",
+    color: colors.onButton,
     fontSize: 15,
     fontWeight: "700",
   },
 
   primaryButton: {
-    backgroundColor: "#153C68",
+    backgroundColor: colors.button,
     paddingHorizontal: 24,
     paddingVertical: 15,
     borderRadius: 12,
@@ -412,7 +415,7 @@ const styles = StyleSheet.create({
   },
 
   primaryButtonText: {
-    color: "#FFFFFF",
+    color: colors.onButton,
     fontWeight: "700",
   },
 
@@ -421,7 +424,7 @@ const styles = StyleSheet.create({
   },
 
   secondaryButtonText: {
-    color: "#2563EB",
+    color: colors.accent,
     fontWeight: "600",
   },
 
@@ -431,7 +434,7 @@ const styles = StyleSheet.create({
 
   errorText: {
     fontSize: 14,
-    color: "#DC2626",
+    color: colors.danger,
     textAlign: "center",
     lineHeight: 22,
   },

@@ -11,7 +11,11 @@ import {
 import { router } from "expo-router";
 import { useAuth } from "../contexts/AuthContext";
 
+import { useAppearance, type AppColors } from "@/contexts/AppearanceContext";
+
 export default function LoginScreen() {
+  const { colors } = useAppearance();
+  const styles = createStyles(colors);
   const { login } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -47,6 +51,7 @@ export default function LoginScreen() {
       </Text>
 
       <TextInput
+        placeholderTextColor={colors.secondary}
         style={styles.input}
         placeholder="Email"
         value={email}
@@ -57,6 +62,7 @@ export default function LoginScreen() {
       />
 
       <TextInput
+        placeholderTextColor={colors.secondary}
         style={styles.input}
         placeholder="Password"
         value={password}
@@ -71,7 +77,7 @@ export default function LoginScreen() {
         onPress={handleLogin}
       >
         {submitting ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={colors.onButton} />
         ) : (
           <Text style={styles.buttonText}>Login</Text>
         )}
@@ -84,48 +90,49 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
     padding: 24,
     justifyContent: "center",
-    backgroundColor: "#F6F8FC",
+    backgroundColor: colors.background,
   },
   title: {
     fontSize: 28,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
     textAlign: "center",
   },
   subtitle: {
     textAlign: "center",
     marginTop: 10,
     marginBottom: 30,
-    color: "#64748B",
+    color: colors.secondary,
     lineHeight: 22,
   },
   input: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
+    color: colors.text,
     padding: 16,
     borderRadius: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: colors.border,
   },
   button: {
-    backgroundColor: "#153C68",
+    backgroundColor: colors.button,
     padding: 17,
     borderRadius: 12,
     alignItems: "center",
     marginTop: 8,
   },
   buttonText: {
-    color: "#FFFFFF",
+    color: colors.onButton,
     fontWeight: "700",
   },
   link: {
     marginTop: 24,
     textAlign: "center",
-    color: "#2563EB",
+    color: colors.accent,
   },
 });

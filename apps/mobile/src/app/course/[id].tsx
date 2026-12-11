@@ -15,8 +15,11 @@ import { learningApi } from "../../services/api";
 import type { Course, CourseModule } from "../../types/learning";
 
 import type { CourseProgress } from "../../types/progress";
+import { useAppearance, type AppColors } from "@/contexts/AppearanceContext";
 
 export default function CourseDetailScreen() {
+  const { colors } = useAppearance();
+  const styles = createStyles(colors);
   const { id } = useLocalSearchParams<{
     id: string;
   }>();
@@ -103,8 +106,8 @@ export default function CourseDetailScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#153C68" />
-        <Text>Memuat materi kursus...</Text>
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text style={styles.description}>Memuat materi kursus...</Text>
       </View>
     );
   }
@@ -156,7 +159,7 @@ export default function CourseDetailScreen() {
                       0,
                       Math.min(100, progress.freeProgress.percentage),
                     )}%`,
-                    backgroundColor: "#15803D",
+                    backgroundColor: colors.accent,
                   },
                 ]}
               />
@@ -187,7 +190,7 @@ export default function CourseDetailScreen() {
                       0,
                       Math.min(100, progress.overallProgress.percentage),
                     )}%`,
-                    backgroundColor: "#2563EB",
+                    backgroundColor: colors.accent,
                   },
                 ]}
               />
@@ -264,10 +267,10 @@ export default function CourseDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors: AppColors) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F6F8FC",
+    backgroundColor: colors.background,
   },
 
   content: {
@@ -287,17 +290,17 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
   },
 
   description: {
     fontSize: 14,
-    color: "#64748B",
+    color: colors.secondary,
     lineHeight: 22,
   },
 
   progressCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
     padding: 20,
     borderRadius: 16,
     gap: 12,
@@ -306,41 +309,41 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
   },
 
   progressPercent: {
     fontSize: 30,
     fontWeight: "700",
-    color: "#15803D",
+    color: colors.accent,
   },
 
   progressTrack: {
     height: 10,
     borderRadius: 10,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: colors.track,
     overflow: "hidden",
   },
 
   progressFill: {
     height: "100%",
-    backgroundColor: "#15803D",
+    backgroundColor: colors.accent,
     borderRadius: 10,
   },
 
   progressDescription: {
     fontSize: 13,
-    color: "#64748B",
+    color: colors.secondary,
   },
 
   loginCard: {
     padding: 16,
-    backgroundColor: "#DBEAFE",
+    backgroundColor: colors.muted,
     borderRadius: 12,
   },
 
   loginText: {
-    color: "#1D4ED8",
+    color: colors.accent,
     fontWeight: "600",
     textAlign: "center",
   },
@@ -348,12 +351,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 19,
     fontWeight: "700",
-    color: "#153C68",
+    color: colors.text,
     marginTop: 8,
   },
 
   moduleCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.surface,
     padding: 18,
     borderRadius: 16,
   },
@@ -361,14 +364,14 @@ const styles = StyleSheet.create({
   moduleTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#0F172A",
+    color: colors.text,
     marginBottom: 12,
   },
 
   lessonRow: {
     paddingVertical: 14,
     borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
+    borderTopColor: colors.border,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -382,44 +385,44 @@ const styles = StyleSheet.create({
   lessonTitle: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#334155",
+    color: colors.text,
   },
 
   lessonType: {
     fontSize: 12,
-    color: "#94A3B8",
+    color: colors.secondary,
     marginTop: 5,
   },
 
   accessLabel: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#15803D",
+    color: colors.accent,
   },
 
   premiumLabel: {
-    color: "#B45309",
+    color: colors.warning,
   },
 
   emptyText: {
-    color: "#64748B",
+    color: colors.secondary,
     paddingVertical: 12,
   },
 
   errorText: {
-    color: "#DC2626",
+    color: colors.danger,
     textAlign: "center",
   },
 
   retryButton: {
-    backgroundColor: "#153C68",
+    backgroundColor: colors.button,
     paddingHorizontal: 22,
     paddingVertical: 12,
     borderRadius: 10,
   },
 
   buttonText: {
-    color: "#FFFFFF",
+    color: colors.onButton,
     fontWeight: "700",
   },
 
@@ -438,18 +441,18 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#334155",
+    color: colors.text,
   },
 
   freePercent: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#15803D",
+    color: colors.accent,
   },
 
   overallPercent: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#2563EB",
+    color: colors.accent,
   },
 });
