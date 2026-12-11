@@ -29,10 +29,14 @@ API membaca `.env` dari direktori aplikasi ketika dijalankan dengan script works
 | --- | --- | --- |
 | `DATABASE_URL` | Koneksi Prisma runtime dan CLI | Wajib |
 | `JWT_ACCESS_SECRET` | Signing/verifikasi access token | Wajib untuk auth |
-| `PORT` | Port server | `3005` |
+| `PORT` | Port server | `3001` jika tidak disetel; `.env.example` memakai `3005` |
 | `NODE_ENV` | Menonaktifkan Swagger jika `production` | Swagger aktif bila bukan `production` |
 
-Contoh URL lokal dan file `.env` ada di [README](../README.md). Durasi token saat ini hardcoded di `auth.service.ts`, bukan environment. Belum ada environment base URL API yang dipakai oleh admin/mobile.
+Contoh URL lokal dan file `.env` ada di [README](../README.md). Durasi token saat ini hardcoded di `auth.service.ts`, bukan environment.
+
+Admin memakai `API_BASE_URL=http://localhost:3005/api/v1` di `apps/admin/.env.local` untuk request backend dari server. Restart server admin setelah mengubah environment. Route login/logout dan proxy backend berada di `apps/admin/app/api/`; jangan menaruh route di `src/app/` karena Next.js mengabaikannya ketika folder root `app/` tersedia. Login menyimpan token pada cookie HttpOnly melalui route session.
+
+Mobile memakai `EXPO_PUBLIC_API_URL=http://localhost:3005/api/v1` di `apps/mobile/.env.local`. Pada perangkat fisik, gunakan IP komputer yang dapat dijangkau perangkat pada jaringan lokal. API mendengarkan di `0.0.0.0` dan aplikasi mobile menyimpan token dengan Expo SecureStore. Sesuaikan kedua URL dengan `PORT` API yang digunakan.
 
 ### Prisma
 
@@ -72,7 +76,7 @@ pnpm --dir apps/mobile ios
 pnpm --dir apps/mobile web
 ```
 
-Script platform menjalankan Expo development server, bukan build distribusi. Perangkat fisik nantinya membutuhkan alamat host API yang dapat dijangkau dari jaringan perangkat; `localhost` pada perangkat menunjuk perangkat itu sendiri. Origin browser yang diizinkan API saat ini hanya `http://localhost:3000`; Expo web pada origin lain belum tercakup.
+Script platform menjalankan Expo development server, bukan build distribusi. Origin browser yang diizinkan API saat ini hanya `http://localhost:3000`; request langsung dari Expo web pada origin lain belum tercakup.
 
 ## Pemeriksaan kode
 
@@ -90,28 +94,19 @@ Perintah berikut tersedia dari script/config repository, tetapi bukan jaminan se
 | Mobile lint | `pnpm --dir apps/mobile lint` |
 | Mobile typecheck | `pnpm --dir apps/mobile exec tsc --noEmit` |
 
-API memakai Vitest, bukan Jest. E2e mengimpor seluruh `AppModule`, sehingga konfigurasi environment dan dependency aplikasi perlu tersedia. Untuk perubahan mobile, panduan aplikasi mewajibkan lint dan typecheck. Expo lint dapat meminta setup ESLint pada checkout starter yang belum dikonfigurasi.
+API memakai Vitest. E2e mengimpor seluruh `AppModule`, sehingga konfigurasi environment dan dependency aplikasi perlu tersedia. Untuk perubahan mobile, panduan aplikasi mewajibkan lint dan typecheck. Mobile sudah memiliki konfigurasi ESLint.
 
 ## Masalah yang diketahui
 
-Temuan dari inspeksi source pada 15 November 2026; verifikasi ulang setelah kode berubah:
-
-1. **Import DTO lesson belum ada.** `apps/api/src/modules/learning/admin-learning.controller.ts` menggunakan `CreateLessonDto` dan `UpdateLessonDto`, tetapi belum mengimpor keduanya dari `./dto/create-lesson.dto`. Ini merupakan potensi blocker kompilasi.
-2. **Tes API masih template lama.** `src/app.controller.spec.ts` memanggil `getHello()` dan menyediakan `AppService`, padahal controller sekarang membutuhkan `PrismaService` dan hanya menyediakan health. E2e masih mengharapkan `/` mengembalikan `Hello World!` serta tidak menerapkan bootstrap prefix/pipe dari `main.ts`.
-3. **Panduan generik ESM berbeda dari konfigurasi.** `apps/api/AGENTS.md` menyebut proyek ESM, tetapi `package.json`, `tsconfig.json`, dan generator Prisma menyatakan CommonJS; kebanyakan import source juga tanpa `.js`. Perubahan toolchain harus dievaluasi terpisah, bukan diterapkan otomatis karena template.
-4. **CORS didaftarkan dua kali.** `main.ts` memanggil `enableCors` dengan konfigurasi sama dua kali; origin masih hardcoded untuk admin lokal.
-5. **Target start production perlu diverifikasi.** Script `start:prod` menunjuk `dist/main`, sementara `rootDir: "."` dan source di `src` berpotensi menghasilkan layout output berbeda. Periksa output build bersih sebelum menentukan entry deployment; file `dist` lama bukan bukti build terbaru.
-6. **Belum ada tes fitur LMS.** Tes yang ditemukan hanya unit/e2e scaffold; belum mencakup auth rotation, role admin, publikasi, atau aturan penghapusan.
-7. **Konfigurasi ESLint mobile belum ada.** Manifest memiliki script `expo lint`, tetapi belum mencantumkan dependency ESLint atau config lint dalam aplikasi.
-
-Dokumentasi ini mencatat temuan tersebut; tidak menyatakan perbaikannya sudah dilakukan.
+1. **Tes API masih template lama.** Unit test controller gagal karena tidak menyediakan `PrismaService`. E2e masih mengharapkan `/` mengembalikan `Hello World!`, tetapi mendapat 404. Tes yang ada belum mencakup fitur LMS.
+2. **Panduan generik ESM berbeda dari konfigurasi.** `apps/api/AGENTS.md` menyebut proyek ESM, tetapi `package.json`, `tsconfig.json`, dan generator Prisma menyatakan CommonJS.
 
 ## Alur mengembangkan fitur berikutnya
 
 1. Baca `AGENTS.md` root dan panduan aplikasi yang terdampak.
 2. Cocokkan kebutuhan dengan schema, controller, service, dan status implementasi di dokumen arsitektur.
 3. Bila menambah kontrak backend: tentukan DTO, aturan akses, response, dan kebutuhan migration; ikuti pola modul yang ada.
-4. Bila menghubungkan frontend: gunakan kontrak `/api/v1`, tangani refresh rotation dan error, lalu dokumentasikan konfigurasi base URL serta penyimpanan session yang benar-benar dipilih.
+4. Bila mengubah integrasi frontend: gunakan kontrak `/api/v1` dan mekanisme sesi yang sudah ada di aplikasi terkait. Perbarui dokumentasi jika konfigurasi atau perilakunya berubah.
 5. Jalankan pemeriksaan relevan, laporkan blocker baseline secara terpisah, dan perbarui dokumentasi.
 
 Deployment CI/CD, hosting, distribusi mobile/EAS, dan konfigurasi production belum ditetapkan oleh repository. Script `nest deploy` yang tersedia di manifest tidak dengan sendirinya berarti deployment telah dikonfigurasi.

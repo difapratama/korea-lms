@@ -13,9 +13,9 @@ Sebelum mengerjakan tugas:
 
 ## Peta singkat
 
-- `apps/api`: NestJS 12, Prisma 7, PostgreSQL 17; logika bisnis sudah mulai diimplementasikan.
-- `apps/admin`: Next.js 16 App Router, React 19, Tailwind 4; masih starter, belum terhubung ke API.
-- `apps/mobile`: Expo SDK 58, React Native 0.88, Expo Router; masih starter, belum terhubung ke API.
+- `apps/api`: NestJS 12, Prisma 7, PostgreSQL 17; menyediakan auth, katalog, pengelolaan materi, dan progres belajar.
+- `apps/admin`: Next.js 16 App Router, React 19, Tailwind 4; login admin dan pengelolaan course, module, serta lesson lewat API.
+- `apps/mobile`: Expo SDK 58, React Native 0.88, Expo Router; autentikasi, katalog, materi, dan progres course lewat API.
 - `infra/docker-compose.yml`: PostgreSQL lokal, port host `5433`.
 - `packages`: masih kosong; belum ada shared types atau SDK.
 - Gunakan pnpm dari root untuk instalasi workspace. Script root hanya `dev:api`, `dev:admin`, `dev:mobile`.
@@ -23,10 +23,10 @@ Sebelum mengerjakan tugas:
 ## Aturan implementasi
 
 - Source, schema, dan manifest adalah sumber kebenaran; dokumentasi adalah peta konteks yang perlu diperbarui bersama perubahan fitur.
-- Jangan menganggap UI LMS, payment, entitlement premium, quiz engine, atau API progress sudah tersedia. Lihat status implementasi dalam dokumentasi.
+- Payment, pengelolaan entitlement lewat aplikasi, dan mesin kuis belum tersedia. Lihat status implementasi dalam dokumentasi.
 - Backend: controller menangani HTTP, DTO menangani validasi, service menangani logika bisnis dan Prisma. Daftarkan modul baru di `app.module.ts`.
 - Endpoint admin memakai `JwtAuthGuard` lalu `AdminGuard`; role admin diperiksa dari database.
-- Course publik hanya `PUBLISHED`. Lesson publik hanya dari course terbit dan `isFree: true`. Jangan membuka lesson premium hanya karena pengguna sudah login.
+- Course publik hanya `PUBLISHED`. Pada course terbit, lesson gratis bisa dibuka tanpa login, sedangkan lesson premium mensyaratkan login dan entitlement aktif.
 - Hapus course berarti arsipkan. Penghapusan module berisi lesson dan lesson berisi progress ditolak oleh service.
 - Ubah database melalui `apps/api/prisma/schema.prisma` dan migration. Jangan edit Prisma client hasil generate atau output `dist`.
 - Config Prisma bernama `prisma7.config.ts`; sertakan `--config prisma7.config.ts` pada perintah Prisma dari direktori API.

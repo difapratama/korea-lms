@@ -2,7 +2,7 @@
 
 [Kembali ke README](../README.md) · [Arsitektur](architecture.md)
 
-Ringkasan ini berasal dari controller, DTO, dan service saat dokumentasi dibuat; bukan hasil pengujian HTTP menyeluruh. Base URL lokal: `http://localhost:3005/api/v1`. Swagger: `http://localhost:3005/docs` pada non-production.
+Ringkasan ini berasal dari controller, DTO, dan service. Jika mengikuti contoh `.env` (`PORT=3005`), base URL lokal adalah `http://localhost:3005/api/v1` dan Swagger tersedia di `http://localhost:3005/docs` pada non-production. Tanpa `PORT`, API mendengarkan di port `3001`.
 
 ## Konvensi
 
@@ -42,6 +42,27 @@ Contoh register:
 }
 ```
 
+Contoh login (juga ditampilkan sebagai contoh request body di Swagger melalui metadata `LoginDto`):
+
+```json
+{
+  "email": "siswa@example.com",
+  "password": "contoh-password-lokal"
+}
+```
+
+Di `/docs`, buka `POST /api/v1/auth/login`, klik **Try it out**, lalu ganti nilai contoh dengan kredensial akun yang sudah terdaftar sebelum klik **Execute**.
+
+Semua endpoint auth yang menerima body (register, login, refresh, logout) memiliki contoh JSON di Swagger. Register memakai contoh nama, email, dan password di atas. Refresh dan logout memakai `RefreshDto` yang sama:
+
+```json
+{
+  "refreshToken": "00000000-0000-4000-8000-000000000000.ganti-dengan-secret-refresh-token"
+}
+```
+
+Ganti seluruh nilai contoh `refreshToken` dengan token terbaru dari response register, login, atau refresh. Setelah refresh berhasil, gunakan token baru untuk request berikutnya, termasuk logout. Untuk `GET /auth/me`, klik **Authorize** dan masukkan `accessToken`; endpoint ini tidak menerima body.
+
 Register/login mengembalikan:
 
 ```json
@@ -73,7 +94,20 @@ Message register adalah `Registrasi berhasil`. Refresh hanya mengembalikan empat
 | GET | `/courses/:courseId/modules` | Array module `id`, `title`, `position`, `lessons`; lesson hanya `id`, `title`, `type`, `position`, `isFree` |
 | GET | `/lessons/:lessonId` | `id`, `title`, `type`, `content`, `mediaUrl`, `isFree` |
 
-Semua endpoint di tabel ini tidak memakai auth guard. Course kurikulum harus `PUBLISHED`. Detail lesson memerlukan course terbit dan `isFree: true`; lesson non-gratis ditolak 403. Route detail menggunakan UUID, bukan slug. Belum ada pagination atau filter pencarian.
+Katalog dan kurikulum hanya menampilkan course `PUBLISHED` dan tidak memerlukan token. Detail lesson memakai autentikasi opsional: jika token dikirim, token harus valid (jika tidak, 401). Lesson gratis pada course terbit bisa dibuka tanpa token. Lesson premium memerlukan token valid dan entitlement aktif (`startsAt <= sekarang < expiresAt`); tanpa akses tersebut, API mengembalikan 403. Route detail menggunakan UUID. Belum ada pagination atau filter pencarian.
+
+## Progres belajar
+
+Semua endpoint progres membutuhkan access token yang valid. Tidak ada body untuk keempat request berikut.
+
+| Method | Path | Perilaku dan response |
+| --- | --- | --- |
+| POST | `/lessons/:id/visit` | Mencatat waktu buka terakhir; mengembalikan `message`, `lessonId`, `isCompleted`, `lastViewedAt`. |
+| PATCH | `/lessons/:id/complete` | Menandai lesson selesai dan memperbarui waktu buka terakhir; mengembalikan `message`, `lessonId`, `isCompleted`, `completedAt`. |
+| GET | `/courses/:id/progress` | Ringkasan untuk course terbit: `courseId`, `courseTitle`, `freeProgress`, `overallProgress`. |
+| GET | `/me/learning/resume` | Lesson terakhir yang dibuka dari course terbit: `courseId`, `courseTitle`, `lessonId`, `lessonTitle`, `isCompleted`, `lastViewedAt`, `isLocked`. Mengembalikan `null` jika belum ada aktivitas yang sesuai. |
+
+Pencatatan kunjungan dan penyelesaian mengikuti aturan akses detail lesson. `freeProgress` hanya menghitung lesson gratis, sementara `overallProgress` mencakup seluruh lesson, termasuk premium. Masing-masing berisi `totalLessons`, `completedLessons`, dan `percentage` (dibulatkan, atau `0` bila tidak ada lesson). `isLocked` bernilai `true` jika lesson terakhir premium dan entitlement saat ini tidak aktif.
 
 ## Admin
 
@@ -135,8 +169,6 @@ Payload create:
 
 PATCH menggunakan field sama secara opsional; belum ada field pindah module. Tidak ada validasi khusus bahwa tipe VIDEO harus memiliki mediaUrl, maupun engine khusus untuk QUIZ. DELETE sukses mengembalikan `{ "message": "Lesson berhasil dihapus" }`.
 
-Controller admin learning saat ini belum mengimpor `CreateLessonDto`/`UpdateLessonDto` yang dipakai pada signature method. Kontrak di atas menjelaskan source yang dimaksud; lihat blocker di [development](development.md#masalah-yang-diketahui).
-
 ## Contoh pemeriksaan lokal
 
 ```bash
@@ -146,4 +178,4 @@ curl http://localhost:3005/api/v1/auth/me \
   -H 'Authorization: Bearer <accessToken>'
 ```
 
-Integrasi frontend belum tersedia. Nama environment untuk base URL frontend, mekanisme penyimpanan token, dan strategi retry perlu ditetapkan saat implementasi, bukan dianggap sebagai konfigurasi yang sudah ada.
+Lihat [panduan development](development.md) untuk konfigurasi URL API pada admin dan mobile.

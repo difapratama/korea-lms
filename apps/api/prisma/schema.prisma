@@ -40,11 +40,27 @@ model User {
 
   progress        LessonProgress[]
   refreshSessions RefreshSession[]
+  entitlements    UserEntitlement[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("users")
+}
+
+model UserEntitlement {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  startsAt  DateTime @default(now())
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, startsAt, expiresAt])
+  @@map("user_entitlements")
 }
 
 model Course {
@@ -102,9 +118,10 @@ model Lesson {
 }
 
 model LessonProgress {
-  id          String    @id @default(uuid())
-  isCompleted Boolean   @default(false)
-  completedAt DateTime?
+  id           String    @id @default(uuid())
+  isCompleted  Boolean   @default(false)
+  completedAt  DateTime?
+  lastViewedAt DateTime?
 
   userId   String
   lessonId String
@@ -116,6 +133,7 @@ model LessonProgress {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, lessonId])
+  @@index([userId, lastViewedAt])
   @@map("lesson_progress")
 }
 

@@ -7,15 +7,9 @@ import {
 import { CourseStatus } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
-import {
-  CreateModuleDto,
-  UpdateModuleDto,
-} from './dto/create-module.dto';
+import { CreateModuleDto, UpdateModuleDto } from './dto/create-module.dto';
 
-import {
-  CreateLessonDto,
-  UpdateLessonDto,
-} from './dto/create-lesson.dto';
+import { CreateLessonDto, UpdateLessonDto } from './dto/create-lesson.dto';
 
 @Injectable()
 export class LearningService {
@@ -61,10 +55,7 @@ export class LearningService {
   // ADMIN: MODULE
   // ========================
 
-  async createModule(
-    courseId: string,
-    dto: CreateModuleDto,
-  ) {
+  async createModule(courseId: string, dto: CreateModuleDto) {
     await this.requireCourse(courseId);
 
     return this.prisma.courseModule.create({
@@ -81,10 +72,7 @@ export class LearningService {
 
     return this.prisma.courseModule.findMany({
       where: { courseId },
-      orderBy: [
-        { position: 'asc' },
-        { createdAt: 'asc' },
-      ],
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
       include: {
         lessons: {
           orderBy: { position: 'asc' },
@@ -93,10 +81,7 @@ export class LearningService {
     });
   }
 
-  async updateModule(
-    moduleId: string,
-    dto: UpdateModuleDto,
-  ) {
+  async updateModule(moduleId: string, dto: UpdateModuleDto) {
     await this.requireModule(moduleId);
 
     return this.prisma.courseModule.update({
@@ -134,10 +119,7 @@ export class LearningService {
   // ADMIN: LESSON
   // ========================
 
-  async createLesson(
-    moduleId: string,
-    dto: CreateLessonDto,
-  ) {
+  async createLesson(moduleId: string, dto: CreateLessonDto) {
     await this.requireModule(moduleId);
 
     return this.prisma.lesson.create({
@@ -158,10 +140,7 @@ export class LearningService {
 
     return this.prisma.lesson.findMany({
       where: { moduleId },
-      orderBy: [
-        { position: 'asc' },
-        { createdAt: 'asc' },
-      ],
+      orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
     });
   }
 
@@ -169,10 +148,7 @@ export class LearningService {
     return this.requireLesson(lessonId);
   }
 
-  async updateLesson(
-    lessonId: string,
-    dto: UpdateLessonDto,
-  ) {
+  async updateLesson(lessonId: string, dto: UpdateLessonDto) {
     await this.requireLesson(lessonId);
 
     return this.prisma.lesson.update({
@@ -193,10 +169,9 @@ export class LearningService {
 
     // Lesson yang sudah memiliki progres siswa
     // tidak boleh dihapus sembarangan.
-    const progressCount =
-      await this.prisma.lessonProgress.count({
-        where: { lessonId },
-      });
+    const progressCount = await this.prisma.lessonProgress.count({
+      where: { lessonId },
+    });
 
     if (progressCount > 0) {
       throw new BadRequestException(
@@ -248,7 +223,7 @@ export class LearningService {
     });
   }
 
-  async getPublicLesson(lessonId: string) {
+  async getPublicLesson(lessonId: string, userId?: string) {
     const lesson = await this.prisma.lesson.findFirst({
       where: {
         id: lessonId,
@@ -264,12 +239,28 @@ export class LearningService {
       throw new NotFoundException('Lesson tidak ditemukan');
     }
 
-    // Akses premium akan kita buat
-    // melalui EntitlementGuard nanti.
+    // Materi Premium memerlukan entitlement aktif.
     if (!lesson.isFree) {
-      throw new ForbiddenException(
-        'Materi ini membutuhkan akses premium',
-      );
+      if (!userId) {
+        throw new ForbiddenException(
+          'Silakan login untuk membuka materi Premium',
+        );
+      }
+
+      const now = new Date();
+
+      const entitlement = await this.prisma.userEntitlement.findFirst({
+        where: {
+          userId,
+          startsAt: { lte: now },
+          expiresAt: { gt: now },
+        },
+        select: { id: true },
+      });
+
+      if (!entitlement) {
+        throw new ForbiddenException('Akses Premium diperlukan');
+      }
     }
 
     return {

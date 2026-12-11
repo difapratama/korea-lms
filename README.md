@@ -4,17 +4,15 @@ Monorepo Learning Management System untuk persiapan **EPS-TOPIK**, dengan backen
 
 ## Status proyek
 
-Dokumentasi ini disusun dari source repository pada **15 November 2026**.
-
 | Bagian | Teknologi | Kondisi saat ini |
 | --- | --- | --- |
-| `apps/api` | NestJS 12, Prisma 7, PostgreSQL 17 | Source auth, health, course, module, dan lesson tersedia; ada blocker yang dicatat di panduan development |
-| `apps/admin` | Next.js 16.4.6, React 19.3, Tailwind CSS 4 | Starter Next.js; belum ada dashboard LMS atau integrasi API |
-| `apps/mobile` | Expo SDK 58, React Native 0.88.1, Expo Router | Starter Home/Explore; belum ada layar LMS atau integrasi API |
+| `apps/api` | NestJS 12, Prisma 7, PostgreSQL 17 | Auth, health, katalog, pengelolaan materi, progres belajar, dan validasi akses premium |
+| `apps/admin` | Next.js 16.4.6, React 19.3, Tailwind CSS 4 | Login admin dan dashboard terhubung ke API untuk mengelola course, module, dan lesson |
+| `apps/mobile` | Expo SDK 58, React Native 0.88.1, Expo Router | Onboarding, register/login, profil, katalog, kurikulum, detail lesson, dan progres course |
 | `infra` | Docker Compose | PostgreSQL lokal |
 | `packages` | Workspace bersama | Masih kosong |
 
-Progress belajar sudah dimodelkan di database, tetapi belum memiliki API. Premium baru berupa pembatasan lesson; payment, entitlement, dan quiz engine belum tersedia.
+Siswa yang login dapat melanjutkan dari lesson terakhir melalui kartu **Lanjut Belajar** di beranda mobile. Akses lesson premium memerlukan hak akses (`UserEntitlement`) yang aktif. Pembayaran, pengelolaan hak akses lewat aplikasi, dan mesin kuis belum tersedia.
 
 ## Dokumentasi
 
@@ -58,6 +56,11 @@ pnpm --dir apps/api exec prisma generate --config prisma7.config.ts
 pnpm --dir apps/api exec prisma migrate dev --config prisma7.config.ts
 ```
 
+Atur URL backend untuk kedua aplikasi:
+
+- `apps/admin/.env.local`: `API_BASE_URL=http://localhost:3005/api/v1`
+- `apps/mobile/.env.local`: `EXPO_PUBLIC_API_URL=http://localhost:3005/api/v1`. Untuk perangkat fisik, ganti `localhost` dengan alamat IP komputer yang dapat dijangkau perangkat.
+
 Jalankan masing-masing aplikasi pada terminal terpisah:
 
 ```bash
@@ -69,14 +72,14 @@ pnpm dev:mobile
 | Layanan | Alamat default |
 | --- | --- |
 | Admin | `http://localhost:3000` |
-| API | `http://localhost:3005/api/v1` |
+| API | `http://localhost:3005/api/v1` jika mengikuti contoh `.env` (`3001` jika `PORT` tidak disetel) |
 | Swagger (non-production) | `http://localhost:3005/docs` |
 | Health API | `http://localhost:3005/api/v1/health` |
 | Health database | `http://localhost:3005/api/v1/health/database` |
 | PostgreSQL dari host | `localhost:5433` |
 | Mobile | Gunakan URL/QR yang ditampilkan Expo |
 
-Source saat ini memiliki beberapa ketidaksesuaian yang dapat menghambat build atau test; lihat [masalah yang diketahui](docs/development.md#masalah-yang-diketahui) sebelum troubleshooting.
+Lihat [panduan development](docs/development.md) untuk menyiapkan akun admin dan memeriksa masalah lint, typecheck, atau tes yang sudah diketahui.
 
 ## Menggunakan dokumentasi bersama AI
 

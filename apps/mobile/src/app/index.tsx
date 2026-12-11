@@ -1,98 +1,236 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useContext, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { router, useFocusEffect } from "expo-router";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { OnboardingContext } from "../components/onboarding";
+import { onboardingCopy } from "../constants/onboarding";
+import { learningApi } from "../services/api";
+import type { Course } from "../types/learning";
+import { useAuth } from "@/contexts/AuthContext";
+import type { ResumeLearning } from "../types/progress";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+export default function CourseListScreen() {
+  const profile = useContext(OnboardingContext);
+  const copy = profile ? onboardingCopy[profile.language] : null;
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [resume, setResume] = useState<{
+    userId: string;
+    lesson: ResumeLearning;
+  } | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!userId) return;
+
+      let active = true;
+
+      async function loadResume(currentUserId: string) {
+        try {
+          const lesson = await learningApi.getResumeLearning();
+          if (active) setResume(lesson ? { userId: currentUserId, lesson } : null);
+        } catch {
+          if (active) setResume(null);
+        }
+      }
+
+      void loadResume(userId);
+
+      return () => {
+        active = false;
+      };
+    }, [userId]),
   );
-}
 
-export default function HomeScreen() {
+  const lastLesson = resume && resume.userId === userId ? resume.lesson : null;
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadCourses() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const data = await learningApi.getCourses();
+        if (active) setCourses(data);
+      } catch (err) {
+        if (active) {
+          setError(err instanceof Error ? err.message : "Gagal memuat kursus");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadCourses();
+
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.container}>
+      <FlatList
+        data={courses}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <View style={{ alignItems: "flex-end", marginBottom: 20 }}>
+              {authLoading ? (
+                <ActivityIndicator />
+              ) : (
+                <Pressable
+                  onPress={() => router.push(user ? "/profile" : "/login")}
+                >
+                  <Text style={styles.link}>
+                    {user ? `👤 ${user.name}` : "Login / Daftar"}
+                  </Text>
+                </Pressable>
+              )}
+            </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+            {profile && copy && (
+              <>
+                <Text style={styles.heading}>{copy.greeting}, {profile.name}!</Text>
+                {!lastLesson && (
+                  <Text style={styles.subtitle}>{copy.recommendation[profile.level][2]}</Text>
+                )}
+              </>
+            )}
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+            {lastLesson && (
+              <View style={[styles.card, styles.resumeCard]}>
+                <Text style={styles.courseTitle}>Lanjut Belajar</Text>
+                <Text style={styles.description}>{lastLesson.courseTitle}</Text>
+                <Text style={styles.description}>{lastLesson.lessonTitle}</Text>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+                {lastLesson.isLocked ? (
+                  <Text style={styles.description}>Akses Premium diperlukan.</Text>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/lesson/[id]",
+                        params: { id: lastLesson.lessonId },
+                      })
+                    }
+                  >
+                    <Text style={styles.link}>
+                      {lastLesson.isCompleted ? "Buka kembali materi" : "Lanjutkan materi"}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            )}
+          </View>
+        }
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.center}>
+              <ActivityIndicator size="large" color="#153C68" />
+              <Text>Memuat kursus...</Text>
+            </View>
+          ) : (
+            <Text>{error ?? "Belum ada kursus tersedia."}</Text>
+          )
+        }
+        renderItem={({ item }) => (
+          <Pressable
+            style={styles.card}
+            onPress={() =>
+              router.push({
+                pathname: "/course/[id]",
+                params: { id: item.id },
+              })
+            }
+          >
+            <Text style={styles.courseTitle}>{item.title}</Text>
+
+            <Text style={styles.description}>
+              {item.description ?? "Materi bahasa Korea"}
+            </Text>
+
+            <Text style={styles.link}>Lihat Kurikulum →</Text>
+          </Pressable>
+        )}
+        ListFooterComponent={
+          error ? (
+            <Pressable onPress={() => setReload((n) => n + 1)}>
+              <Text style={styles.link}>Coba lagi</Text>
+            </Pressable>
+          ) : undefined
+        }
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: "#F6F8FC",
   },
-  safeArea: {
+  center: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 12,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  list: {
+    padding: 20,
+    gap: 14,
   },
-  title: {
-    textAlign: 'center',
+  header: {
+    marginBottom: 12,
   },
-  code: {
-    textTransform: 'uppercase',
+  heading: {
+    fontSize: 25,
+    fontWeight: "700",
+    color: "#153C68",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  subtitle: {
+    marginTop: 8,
+    fontSize: 14,
+    color: "#64748B",
+    lineHeight: 21,
+  },
+  card: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 20,
+    elevation: 2,
+  },
+  resumeCard: {
+    marginTop: 16,
+  },
+  courseTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  description: {
+    marginTop: 8,
+    color: "#64748B",
+    lineHeight: 20,
+  },
+  link: {
+    marginTop: 16,
+    fontWeight: "600",
+    color: "#2563EB",
   },
 });
