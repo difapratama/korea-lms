@@ -137,7 +137,7 @@ Alias `@/*` menunjuk `src/*`, `@/assets/*` menunjuk `assets/*`. Konfigurasi Expo
 | Progres belajar | API kunjungan, penyelesaian, ringkasan course, dan lesson terakhir; mobile mencatat aktivitas dan menampilkan ringkasan course |
 | Akses premium | Backend memeriksa entitlement aktif; belum ada pengelolaan entitlement lewat aplikasi |
 | Quiz, ujian, scoring EPS-TOPIK | Belum ada engine/model khusus |
-| Bank soal Listening | Dashboard admin untuk membuat draft, pratinjau audio, edit, terbitkan, dan arsipkan soal. Mobile menampilkan soal terbit dan hasil penilaian API; riwayat Mistakes belum terhubung |
+| Bank soal Listening | Dashboard admin menampilkan daftar responsif dengan nomor soal, status, kunci jawaban, dan paginasi. Admin dapat membuat draft, mempratinjau audio, mengedit, menerbitkan, dan mengarsipkan soal. Mobile menampilkan soal terbit dan hasil penilaian API; riwayat Mistakes belum terhubung |
 | Payment, enrollment, subscription | Belum ada |
 | Upload/storage media | Belum ada; lesson menyimpan URL |
 | Shared SDK/types di `packages` | Belum ada |

@@ -22,6 +22,11 @@ const labels: Record<QuestionStatus, string> = {
   PUBLISHED: "Terbit",
   ARCHIVED: "Arsip",
 };
+const statusStyles: Record<QuestionStatus, string> = {
+  DRAFT: "bg-amber-50 text-amber-800 ring-amber-200",
+  PUBLISHED: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  ARCHIVED: "bg-slate-100 text-slate-700 ring-slate-200",
+};
 const emptyQuestion: QuestionInput = {
   prompt: "", audioUrl: "", options: ["", "", "", ""], correctIndex: 0,
   transcript: null, explanation: "",
@@ -47,6 +52,9 @@ export function ListeningBank() {
   const promptInput = useRef<HTMLTextAreaElement>(null);
 
   const editorOpen = form !== null;
+  const visibleQuestions = questions.slice(0, pageSize);
+  const hasNextPage = questions.length > pageSize;
+  const questionOffset = page * pageSize;
 
   useEffect(() => {
     let active = true;
@@ -129,7 +137,7 @@ export function ListeningBank() {
   }
 
   return (
-    <section id="listening" aria-labelledby="listening-heading" className="scroll-mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section id="listening" aria-labelledby="listening-heading" className="min-w-0 scroll-mt-6 space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="listening-heading" className="text-xl font-semibold tracking-tight">Bank Soal Listening</h2>
@@ -210,32 +218,72 @@ export function ListeningBank() {
           <p role="alert" className="text-red-700">{listError}</p>
           <button type="button" className={secondary} onClick={() => setRefresh((value) => value + 1)}>Coba lagi</button>
         </div>
-      ) : questions.length === 0 ? <p className="text-sm text-slate-600">Belum ada soal di halaman ini.</p> : (
-        <ul className="divide-y divide-slate-200">
-          {questions.slice(0, pageSize).map((question) => (
-            <li key={question.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="break-words font-medium">{question.prompt}</p>
-                <p className="mt-1 text-xs text-slate-600">{labels[question.status]} · Kunci {String.fromCharCode(65 + question.correctIndex)}</p>
-              </div>
-              {question.status !== "ARCHIVED" && (
-                <div className="flex gap-2">
-                  <button type="button" className={secondary} disabled={saving} onClick={() => openEditor(question)}>Edit</button>
-                  <button type="button" className={`${secondary} text-red-700`} disabled={saving} onClick={() => archive(question)}>Arsipkan</button>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {(page > 0 || questions.length > pageSize) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-sm">
-          <button type="button" className={secondary} disabled={loading || saving || page === 0} onClick={() => setPage(page - 1)}>Sebelumnya</button>
-          <span>Halaman {page + 1}</span>
-          <button type="button" className={secondary} disabled={loading || saving || Boolean(listError) || questions.length <= pageSize} onClick={() => setPage(page + 1)}>Berikutnya</button>
+      ) : visibleQuestions.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm">
+          <p className="font-semibold">{page === 0 ? "Belum ada soal Listening" : "Halaman ini tidak berisi soal"}</p>
+          <p className="mt-1 text-slate-600">
+            {page === 0 ? "Gunakan tombol Tambah soal untuk membuat soal pertama." : "Kembali ke halaman sebelumnya untuk melihat daftar soal."}
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-slate-200">
+          <table className="w-full text-left text-sm max-md:block">
+            <caption className="sr-only">Daftar soal Listening</caption>
+            <thead className="bg-slate-50 text-slate-600 max-md:sr-only">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">Pertanyaan</th>
+                <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">Kunci jawaban</th>
+                <th scope="col" className="px-4 py-3 text-right font-medium">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 max-md:block md:border-t md:border-slate-200">
+              {visibleQuestions.map((question, index) => (
+                <tr key={question.id} className="hover:bg-slate-50 max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)] max-md:items-center">
+                  <th scope="row" className="w-full px-4 py-3 text-left align-top font-medium max-md:col-span-2">
+                    <div className="flex items-start gap-2">
+                      <span className="shrink-0 tabular-nums text-slate-500">{questionOffset + index + 1}.</span>
+                      <span className="min-w-0 whitespace-pre-line wrap-anywhere">{question.prompt}</span>
+                    </div>
+                  </th>
+                  <td className="px-4 py-3 align-top max-md:py-0">
+                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${statusStyles[question.status]}`}>
+                      {labels[question.status]}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 align-top text-slate-700 max-md:py-0 max-md:pl-0">
+                    <span className="md:sr-only">Kunci: </span>
+                    <span className="font-semibold">{String.fromCharCode(65 + question.correctIndex)}</span>
+                  </td>
+                  <td className="px-4 py-3 align-top max-md:col-span-2">
+                    {question.status === "ARCHIVED" ? (
+                      <span className="block text-right text-slate-500 max-md:sr-only" aria-label="Tidak ada tindakan">—</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-2 md:flex-nowrap md:justify-end">
+                        <button type="button" className={secondary} disabled={saving} onClick={() => openEditor(question)}>Edit</button>
+                        <button type="button" className={`${secondary} text-red-700`} disabled={saving} onClick={() => archive(question)}>Arsipkan</button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        {!loading && !listError && visibleQuestions.length > 0 && (
+          <p className="text-slate-600">Menampilkan soal {questionOffset + 1}–{questionOffset + visibleQuestions.length}</p>
+        )}
+        {(page > 0 || hasNextPage) && (
+          <nav aria-label="Paginasi soal Listening" className="ml-auto flex flex-wrap items-center gap-2">
+            <button type="button" className={secondary} disabled={loading || saving || page === 0} onClick={() => setPage(page - 1)}>Sebelumnya</button>
+            <span className="text-slate-600">Halaman {page + 1}</span>
+            <button type="button" className={secondary} disabled={loading || saving || Boolean(listError) || !hasNextPage} onClick={() => setPage(page + 1)}>Berikutnya</button>
+          </nav>
+        )}
+      </div>
     </section>
   );
 }
