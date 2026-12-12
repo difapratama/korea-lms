@@ -169,6 +169,46 @@ Payload create:
 
 PATCH menggunakan field sama secara opsional; belum ada field pindah module. Tidak ada validasi khusus bahwa tipe VIDEO harus memiliki mediaUrl, maupun engine khusus untuk QUIZ. DELETE sukses mengembalikan `{ "message": "Lesson berhasil dihapus" }`.
 
+## Bank soal Listening
+
+`audioUrl` adalah URL HTTP(S) ke berkas audio yang sudah di-host dan bisa diakses perangkat siswa. API menyimpan URL; tidak menerima upload MP3 atau mencari berkas pada komputer admin.
+
+### Admin
+
+Di dashboard admin, buka **Bank Soal Listening** untuk membuat draft, pratinjau audio, menerbitkan, atau mengarsipkan soal. Untuk mencoba endpoint langsung di Swagger, pilih **Authorize** dengan access token akun `ADMIN`, lalu buka bagian **Admin Listening**.
+
+| Method | Path | Perilaku |
+| --- | --- | --- |
+| GET | `/admin/listening/questions` | Daftar soal semua status dengan kunci, transkrip, dan pembahasan |
+| GET | `/admin/listening/questions/:id` | Detail lengkap satu soal |
+| POST | `/admin/listening/questions` | Buat soal sebagai `DRAFT` |
+| PUT | `/admin/listening/questions/:id` | Ganti isi soal dan set `status` ke `DRAFT` atau `PUBLISHED`; soal arsip tidak dapat diubah |
+| DELETE | `/admin/listening/questions/:id` | Ubah status menjadi `ARCHIVED` |
+
+Contoh body untuk membuat soal:
+
+```json
+{
+  "prompt": "Apa yang diminta oleh pembicara?",
+  "audioUrl": "https://media.example.com/listening/soal-01.mp3",
+  "options": ["Membuka pintu", "Menutup pintu", "Membuka jendela", "Menutup jendela"],
+  "correctIndex": 1,
+  "transcript": "문을 닫아 주세요.",
+  "explanation": "닫아 주세요 berarti ‘tolong tutup’."
+}
+```
+
+`options` harus berisi tepat empat pilihan teks berbeda. Indeks dimulai dari 0: A=0, B=1, C=2, D=3. `transcript` opsional. Untuk menerbitkan, gunakan `id` dari hasil `POST`, lalu kirim ulang body tersebut ke `PUT` dengan tambahan `"status": "PUBLISHED"`. Setiap `PUT` menaikkan `revision`.
+
+### Siswa
+
+| Method | Path | Perilaku |
+| --- | --- | --- |
+| GET | `/listening/questions` | Daftar soal `PUBLISHED`: `id`, `prompt`, `audioUrl`, `options`, `revision` |
+| POST | `/listening/questions/:id/answer` | Nilai jawaban: mengembalikan `questionId`, `optionIndex`, `isCorrect`, `correctIndex`, `transcript`, dan `explanation` |
+
+Kedua endpoint dapat digunakan tanpa login. Kirim body seperti `{"optionIndex": 1, "revision": 1}` dengan `revision` dari daftar soal. Jika soal berubah sejak dimuat, jawaban mendapat 409 dan siswa perlu memuat ulang. Soal draft, arsip, atau tidak dikenal mendapat 404 saat dijawab. Endpoint latihan ini mengoreksi jawaban tanpa menyimpan riwayat. Daftar admin maupun publik menerima `offset` (default `0`) dan `limit` (default `20`, maksimum `100`), dengan urutan soal terbaru.
+
 ## Contoh pemeriksaan lokal
 
 ```bash

@@ -80,6 +80,8 @@ Script platform menjalankan Expo development server, bukan build distribusi. Ori
 
 Splash screen mobile memakai logo Sarang dari `apps/mobile/assets/images/sarang-splash.png`, hasil konversi dari `assets/sarang-icon.jpg`. Jika konfigurasi splash di `apps/mobile/app.json` berubah, buat ulang build native Android/iOS untuk melihat tampilan peluncuran; Expo Go tidak menampilkan splash native secara akurat.
 
+Untuk mencoba **Study → Listening**, terbitkan soal dari dashboard admin dengan URL MP3 langsung yang dapat dijangkau perangkat. `expo-audio` SDK 58 tersedia di Expo Go yang kompatibel; buat ulang development build jika build yang dipakai dibuat sebelum dependensi audio ditambahkan.
+
 ## Pemeriksaan kode
 
 Perintah berikut tersedia dari script/config repository, tetapi bukan jaminan semuanya sudah lulus pada baseline:

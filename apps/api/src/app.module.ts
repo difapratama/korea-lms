@@ -7,6 +7,7 @@ import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { LearningModule } from './modules/learning/learning.module';
+import { ListeningModule } from './modules/listening/listening.module';
 import { ProgressModule } from './modules/progress/progress.module';
 
 @Module({
@@ -18,9 +19,10 @@ import { ProgressModule } from './modules/progress/progress.module';
     AuthModule,
     CoursesModule,
     LearningModule,
-    ProgressModule
+    ProgressModule,
+    ListeningModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {} 
+export class AppModule {}

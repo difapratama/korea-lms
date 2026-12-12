@@ -107,7 +107,11 @@ Migration yang tersedia:
 
 ### Admin
 
-Dashboard di `app/page.tsx` mengelola course, module, dan lesson. Halaman `app/login/page.tsx` menggunakan Route Handler sesi yang menyimpan access dan refresh token dalam cookie HttpOnly setelah memeriksa role `ADMIN`. Client di `src/lib/admin-api.ts` memanggil proxy `app/api/backend/[...path]/route.ts`, yang memakai `API_BASE_URL` untuk meneruskan request dan mencoba refresh ketika sesi perlu diperbarui. Alias `@/*` menunjuk root aplikasi.
+Dashboard di `app/(dashboard)/` berbagi sidebar dan pemeriksaan sesi. Setiap menu punya halaman sendiri: **Ringkasan** (`/`), **Kursus** (`/kursus`), **Materi** (`/materi`), dan **Bank Soal Listening** (`/listening`). Tombol **Kelola Materi** pada daftar kursus membuka halaman Materi dengan kursus terkait sudah dipilih. Halaman `app/login/page.tsx` menggunakan Route Handler sesi yang menyimpan access dan refresh token dalam cookie HttpOnly setelah memeriksa role `ADMIN`. Client di `src/lib/admin-api.ts` memanggil proxy `app/api/backend/[...path]/route.ts`, yang memakai `API_BASE_URL` untuk meneruskan request dan mencoba refresh ketika sesi perlu diperbarui. Alias `@/*` menunjuk root aplikasi.
+
+Tampilan dashboard mengadaptasi pola [shadcn/ui `dashboard-01`](https://ui.shadcn.com/blocks#dashboard-01) dengan Tailwind CSS yang sudah ada. Ringkasan menghitung kursus berdasarkan status dari `GET /admin/courses`; pencarian judul/slug dan filter status berjalan di browser.
+
+Pada halaman `/login`, pilihan **Daftar Siswa** mengirim nama, email, dan password ke `POST /api/session/register`. Route Handler meneruskan registrasi ke `POST /auth/register`, lalu mencoba mencabut sesi yang dibuat saat registrasi. Respons web tidak mengirim token atau cookie; siswa masuk menggunakan akun tersebut di aplikasi mobile.
 
 ### Mobile
 
@@ -115,7 +119,7 @@ Saat pertama dibuka, aplikasi menampilkan intro, pengenalan, pilihan bahasa Indo
 
 Expo Router menangani dashboard (`/`), login, registrasi, profil, detail course, dan detail lesson. Dashboard menampilkan sapaan, level awal, dan daftar course terbit. Kartu utama membuka course terbaru jika belum ada aktivitas, atau memuat lesson terakhir ketika layar kembali fokus. Jika API menandai lesson premium itu terkunci, kartu menampilkan statusnya tanpa tombol untuk membuka materi. Sesi dikelola oleh `src/contexts/AuthContext.tsx`; token disimpan lewat Expo SecureStore. Client di `src/services/` memakai `EXPO_PUBLIC_API_URL`. Siswa yang login dapat menandai lesson selesai dan melihat ringkasan progres course.
 
-Navigasi bawah di `src/app/(tabs)/` berisi **Home**, **Study**, **Mistakes**, **TextBoox**, dan **Profile**. Study menampilkan menu **Textbook**, **Mistakes**, **Reading**, **Listening**, **Vocabulary**, dan **Mock test**, diikuti katalog course terbit. Textbook dan Mistakes membuka tab terkait. Empat kategori lainnya membuka layar informasi sampai materi dan latihan tersedia. Login, registrasi, dan detail materi tetap dibuka melalui stack utama.
+Navigasi bawah di `src/app/(tabs)/` berisi **Home**, **Study**, **Mistakes**, **TextBoox**, dan **Profile**. Study menampilkan menu **Textbook**, **Mistakes**, **Reading**, **Listening**, **Vocabulary**, dan **Mock test**, diikuti katalog course terbit. Textbook dan Mistakes membuka tab terkait. Listening membuka latihan satu soal per layar: siswa dapat memutar ulang audio dengan `expo-audio`, memilih jawaban, lalu melihat hasil, transkrip jika tersedia, dan pembahasan dari API. Latihan dapat dibuka tanpa login. Reading, Vocabulary, dan Mock test masih membuka layar informasi. Login, registrasi, dan detail materi tetap dibuka melalui stack utama.
 
 Di **Profile → Tampilan**, siswa dapat memilih **Sistem**, **Terang**, atau **Gelap** tanpa login. Pilihan disimpan di perangkat, terpisah dari sesi pengguna. Tema berlaku pada onboarding, navigasi, dan layar belajar.
 
@@ -133,6 +137,7 @@ Alias `@/*` menunjuk `src/*`, `@/assets/*` menunjuk `assets/*`. Konfigurasi Expo
 | Progres belajar | API kunjungan, penyelesaian, ringkasan course, dan lesson terakhir; mobile mencatat aktivitas dan menampilkan ringkasan course |
 | Akses premium | Backend memeriksa entitlement aktif; belum ada pengelolaan entitlement lewat aplikasi |
 | Quiz, ujian, scoring EPS-TOPIK | Belum ada engine/model khusus |
+| Bank soal Listening | Dashboard admin untuk membuat draft, pratinjau audio, edit, terbitkan, dan arsipkan soal. Mobile menampilkan soal terbit dan hasil penilaian API; riwayat Mistakes belum terhubung |
 | Payment, enrollment, subscription | Belum ada |
 | Upload/storage media | Belum ada; lesson menyimpan URL |
 | Shared SDK/types di `packages` | Belum ada |

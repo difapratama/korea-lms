@@ -2,7 +2,7 @@ import type { SymbolViewProps } from "expo-symbols";
 
 export const studyTopics = {
   reading: { title: "Reading", description: "Latihan membaca soal dan teks Korea.", status: "Latihan membaca belum tersedia." },
-  listening: { title: "Listening", description: "Latihan menyimak percakapan Korea.", status: "Soal dan audio latihan menyimak belum tersedia." },
+  listening: { title: "Listening", description: "Latihan menyimak percakapan Korea." },
   vocabulary: { title: "Vocabulary", description: "Pelajari kosakata berdasarkan topik.", status: "Daftar kosakata per topik belum tersedia." },
   "mock-test": { title: "Mock test", description: "Simulasi ujian EPS-TOPIK.", status: "Paket simulasi ujian dan penilaian belum tersedia." },
 };

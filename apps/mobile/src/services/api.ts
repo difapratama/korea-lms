@@ -1,4 +1,5 @@
 import type { Course, CourseModule, LessonDetail } from "../types/learning";
+import type { ListeningAnswer, ListeningQuestion } from "../types/listening";
 import { getAccessToken, refreshAccessToken } from "./auth";
 import type {
   LessonProgress,
@@ -18,7 +19,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  { anonymous = false, ...options }: RequestInit & { anonymous?: boolean } = {},
+): Promise<T> {
   if (!API_URL) {
     throw new Error("EXPO_PUBLIC_API_URL belum diatur");
   }
@@ -34,7 +38,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     });
   }
 
-  let token = await getAccessToken();
+  let token = anonymous ? null : await getAccessToken();
   let response = await send(token);
 
   // Refresh token jika JWT kedaluwarsa
@@ -64,6 +68,22 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   return (await response.json()) as T;
 }
+
+export const listeningApi = {
+  getQuestions: (offset: number, limit: number, signal: AbortSignal) =>
+    request<ListeningQuestion[]>(`/listening/questions?offset=${offset}&limit=${limit}`, {
+      anonymous: true,
+      signal,
+    }),
+
+  submitAnswer: (question: ListeningQuestion, optionIndex: number) =>
+    request<ListeningAnswer>(`/listening/questions/${encodeURIComponent(question.id)}/answer`, {
+      anonymous: true,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ optionIndex, revision: question.revision }),
+    }),
+};
 
 export const learningApi = {
   getCourses: () => request<Course[]>("/courses"),

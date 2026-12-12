@@ -31,6 +31,29 @@ enum LessonType {
   QUIZ
 }
 
+enum ListeningQuestionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model ListeningQuestion {
+  id           String                  @id @default(uuid())
+  prompt       String
+  audioUrl     String
+  options      String[]
+  correctIndex Int
+  transcript   String?
+  explanation  String
+  status       ListeningQuestionStatus @default(DRAFT)
+  revision     Int                     @default(1)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  @@index([status, createdAt])
+  @@map("listening_questions")
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String

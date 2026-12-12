@@ -14,6 +14,7 @@ const allowedPaths = [
   /^admin\/modules(?:\/[a-zA-Z0-9-]+)?$/,
   /^admin\/modules\/[a-zA-Z0-9-]+\/lessons$/,
   /^admin\/lessons(?:\/[a-zA-Z0-9-]+)?$/,
+  /^admin\/listening\/questions(?:\/[a-zA-Z0-9-]+)?$/,
 ];
 
 function authorizedPath(path: string) {
@@ -65,7 +66,7 @@ async function handler(request: NextRequest, context: Context) {
       : await request.text();
 
     async function forward(token: string) {
-      return fetch(`${API}/${route}`, {
+      return fetch(`${API}/${route}${request.nextUrl.search}`, {
         method: request.method,
         headers: {
           Authorization: `Bearer ${token}`,
@@ -169,6 +170,10 @@ export async function POST(request: NextRequest, context: Context) {
 }
 
 export async function PATCH(request: NextRequest, context: Context) {
+  return handler(request, context);
+}
+
+export async function PUT(request: NextRequest, context: Context) {
   return handler(request, context);
 }
 
