@@ -34,6 +34,20 @@ export class CreateListeningQuestionDto {
   @MaxLength(2048)
   audioUrl!: string;
 
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    minimum: 1,
+    maximum: 3600,
+    example: 60,
+    description: 'Batas waktu menjawab dalam detik; null berarti tanpa batas.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3600)
+  durationSeconds?: number | null;
+
   @ApiProperty({
     type: [String],
     minItems: 4,

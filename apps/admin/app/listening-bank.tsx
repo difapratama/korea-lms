@@ -6,6 +6,7 @@ import { adminRequest } from "@/src/lib/admin-api";
 type QuestionInput = {
   prompt: string;
   audioUrl: string;
+  durationSeconds: number | null;
   options: string[];
   correctIndex: number;
   transcript: string | null;
@@ -14,6 +15,7 @@ type QuestionInput = {
 
 type QuestionStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 type Question = QuestionInput & { id: string; status: QuestionStatus };
+type QuestionForm = Omit<QuestionInput, "durationSeconds"> & { durationSeconds: string };
 
 const endpoint = "admin/listening/questions";
 const pageSize = 20;
@@ -27,8 +29,8 @@ const statusStyles: Record<QuestionStatus, string> = {
   PUBLISHED: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   ARCHIVED: "bg-slate-100 text-slate-700 ring-slate-200",
 };
-const emptyQuestion: QuestionInput = {
-  prompt: "", audioUrl: "", options: ["", "", "", ""], correctIndex: 0,
+const emptyQuestion: QuestionForm = {
+  prompt: "", audioUrl: "", durationSeconds: "", options: ["", "", "", ""], correctIndex: 0,
   transcript: null, explanation: "",
 };
 
@@ -45,7 +47,7 @@ export function ListeningBank() {
   const [listError, setListError] = useState("");
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
-  const [form, setForm] = useState<QuestionInput | null>(null);
+  const [form, setForm] = useState<QuestionForm | null>(null);
   const [editing, setEditing] = useState<Question | null>(null);
   const [status, setStatus] = useState<Exclude<QuestionStatus, "ARCHIVED">>("DRAFT");
   const [previewUrl, setPreviewUrl] = useState("");
@@ -88,6 +90,7 @@ export function ListeningBank() {
     setStatus(question?.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT");
     setForm(question ? {
       prompt: question.prompt, audioUrl: question.audioUrl, options: question.options,
+      durationSeconds: question.durationSeconds?.toString() ?? "",
       correctIndex: question.correctIndex, transcript: question.transcript, explanation: question.explanation,
     } : emptyQuestion);
   }
@@ -100,9 +103,13 @@ export function ListeningBank() {
     setNotice("");
     setSaving(true);
     try {
+      const input: QuestionInput = {
+        ...form,
+        durationSeconds: form.durationSeconds === "" ? null : Number(form.durationSeconds),
+      };
       const question = await adminRequest<Question>(editing ? `${endpoint}/${editing.id}` : endpoint, {
         method: editing ? "PUT" : "POST",
-        body: JSON.stringify(editing ? { ...form, status } : form),
+        body: JSON.stringify(editing ? { ...input, status } : input),
       });
       setEditing(question);
       setNotice(question.status === "PUBLISHED" ? "Soal diterbitkan." : "Draft tersimpan. Ubah status ke Terbit untuk menerbitkannya.");
@@ -169,6 +176,12 @@ export function ListeningBank() {
                 {previewUrl && <audio controls preload="none" src={previewUrl} aria-label="Pratinjau MP3" className="max-w-full" />}
               </div>
             </div>
+            <label className="max-w-xs">
+              Batas waktu menjawab (detik)
+              <input type="number" min={1} max={3600} step={1} className={input} placeholder="Misalnya 60" value={form.durationSeconds}
+                onChange={(event) => setForm({ ...form, durationSeconds: event.target.value })} />
+              <span className="mt-1 block text-xs text-slate-600">Kosongkan jika soal tidak memiliki batas waktu.</span>
+            </label>
             <fieldset className="grid gap-2 sm:grid-cols-2">
               <legend className="mb-1 text-sm font-medium">Pilihan jawaban — pilih satu sebagai kunci</legend>
               {form.options.map((option, index) => {
@@ -234,6 +247,7 @@ export function ListeningBank() {
                 <th scope="col" className="px-4 py-3 font-medium">Pertanyaan</th>
                 <th scope="col" className="px-4 py-3 font-medium">Status</th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3 font-medium">Kunci jawaban</th>
+                <th scope="col" className="px-4 py-3 font-medium">Durasi</th>
                 <th scope="col" className="px-4 py-3 text-right font-medium">Tindakan</th>
               </tr>
             </thead>
@@ -254,6 +268,10 @@ export function ListeningBank() {
                   <td className="px-4 py-3 align-top text-slate-700 max-md:py-0 max-md:pl-0">
                     <span className="md:sr-only">Kunci: </span>
                     <span className="font-semibold">{String.fromCharCode(65 + question.correctIndex)}</span>
+                  </td>
+                  <td className="px-4 py-3 align-top text-slate-700 max-md:col-span-2 max-md:pb-0">
+                    <span className="md:sr-only">Durasi: </span>
+                    {question.durationSeconds == null ? "Tanpa batas" : `${question.durationSeconds} detik`}
                   </td>
                   <td className="px-4 py-3 align-top max-md:col-span-2">
                     {question.status === "ARCHIVED" ? (

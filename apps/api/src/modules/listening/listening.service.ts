@@ -17,6 +17,7 @@ const publicQuestionFields = {
   id: true,
   prompt: true,
   audioUrl: true,
+  durationSeconds: true,
   options: true,
   revision: true,
 } satisfies Prisma.ListeningQuestionSelect;

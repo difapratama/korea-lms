@@ -38,17 +38,18 @@ enum ListeningQuestionStatus {
 }
 
 model ListeningQuestion {
-  id           String                  @id @default(uuid())
-  prompt       String
-  audioUrl     String
-  options      String[]
-  correctIndex Int
-  transcript   String?
-  explanation  String
-  status       ListeningQuestionStatus @default(DRAFT)
-  revision     Int                     @default(1)
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
+  id              String                  @id @default(uuid())
+  prompt          String
+  audioUrl        String
+  durationSeconds Int?
+  options         String[]
+  correctIndex    Int
+  transcript      String?
+  explanation     String
+  status          ListeningQuestionStatus @default(DRAFT)
+  revision        Int                     @default(1)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
 
   @@index([status, createdAt])
   @@map("listening_questions")

@@ -2,6 +2,7 @@ export type ListeningQuestion = {
   id: string;
   prompt: string;
   audioUrl: string;
+  durationSeconds?: number | null;
   options: string[];
   revision: number;
 };

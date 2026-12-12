@@ -88,6 +88,8 @@ Migration yang tersedia:
 - `20261113085035_add_refresh_sessions`: penyimpanan refresh session.
 - `20261116143932_add_user_entitlements`: penyimpanan hak akses premium.
 - `20261116152224_add_last_viewed_at`: waktu terakhir lesson dibuka dan indeks untuk pencarian aktivitas terbaru.
+- `20261211000000_add_listening_questions`: penyimpanan soal Listening.
+- `20261213000000_add_listening_question_duration`: batas waktu menjawab opsional dalam detik; soal lama tetap tanpa batas waktu.
 
 ## Aturan bisnis yang sudah tertulis
 
@@ -121,6 +123,8 @@ Expo Router menangani dashboard (`/`), login, registrasi, profil, detail course,
 
 Navigasi bawah di `src/app/(tabs)/` berisi **Home**, **Study**, **Mistakes**, **TextBoox**, dan **Profile**. Study menampilkan menu **Textbook**, **Mistakes**, **Reading**, **Listening**, **Vocabulary**, dan **Mock test**, diikuti katalog course terbit. Textbook dan Mistakes membuka tab terkait. Listening membuka latihan satu soal per layar: siswa dapat memutar ulang audio dengan `expo-audio`, memilih jawaban, lalu melihat hasil, transkrip jika tersedia, dan pembahasan dari API. Latihan dapat dibuka tanpa login. Reading, Vocabulary, dan Mock test masih membuka layar informasi. Login, registrasi, dan detail materi tetap dibuka melalui stack utama.
 
+Untuk soal Listening berdurasi, waktu mendengarkan dan menjawab dihitung sejak siswa menekan **Mulai soal**. Jika waktu habis sebelum jawaban dikirim, siswa dapat lanjut ke soal berikutnya. Hitung mundur berlaku di aplikasi mobile.
+
 Di **Profile → Tampilan**, siswa dapat memilih **Sistem**, **Terang**, atau **Gelap** tanpa login. Pilihan disimpan di perangkat, terpisah dari sesi pengguna. Tema berlaku pada onboarding, navigasi, dan layar belajar.
 
 Header Home menampilkan avatar bawaan dan sapaan berdasarkan nama panggilan dari onboarding. Tombol **Membership** membuka layar informasi; pendaftaran dan pembayaran membership belum tersedia.
@@ -137,7 +141,7 @@ Alias `@/*` menunjuk `src/*`, `@/assets/*` menunjuk `assets/*`. Konfigurasi Expo
 | Progres belajar | API kunjungan, penyelesaian, ringkasan course, dan lesson terakhir; mobile mencatat aktivitas dan menampilkan ringkasan course |
 | Akses premium | Backend memeriksa entitlement aktif; belum ada pengelolaan entitlement lewat aplikasi |
 | Quiz, ujian, scoring EPS-TOPIK | Belum ada engine/model khusus |
-| Bank soal Listening | Dashboard admin menampilkan daftar responsif dengan nomor soal, status, kunci jawaban, dan paginasi. Admin dapat membuat draft, mempratinjau audio, mengedit, menerbitkan, dan mengarsipkan soal. Mobile menampilkan soal terbit dan hasil penilaian API; riwayat Mistakes belum terhubung |
+| Bank soal Listening | Dashboard admin menampilkan daftar responsif dengan nomor soal, status, kunci jawaban, durasi, dan paginasi. Admin dapat mengatur batas waktu opsional saat membuat atau mengedit soal. Mobile menampilkan soal terbit dan hasil penilaian API; riwayat Mistakes belum terhubung |
 | Payment, enrollment, subscription | Belum ada |
 | Upload/storage media | Belum ada; lesson menyimpan URL |
 | Shared SDK/types di `packages` | Belum ada |

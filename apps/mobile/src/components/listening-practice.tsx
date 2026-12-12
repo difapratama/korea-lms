@@ -110,9 +110,38 @@ function QuestionCard({ question, number, last, onNext, onReload }: {
   const submitting = useRef(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<"stale" | "network" | null>(null);
+  const duration = question.durationSeconds ?? null;
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(duration);
+  const expired = remaining === 0;
+  const locked = sending || !!answer || expired || error === "stale";
+
+  useEffect(() => {
+    if (deadline === null || answer || error === "stale") return;
+
+    function updateClock(endsAt: number) {
+      const seconds = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setRemaining(seconds);
+      return seconds;
+    }
+
+    if (!updateClock(deadline)) return;
+    const interval = setInterval(() => {
+      if (updateClock(deadline) === 0) clearInterval(interval);
+    }, 250);
+    return () => clearInterval(interval);
+  }, [deadline, answer, error]);
+
+  function startQuestion() {
+    if (duration !== null && deadline === null) setDeadline(Date.now() + duration * 1000);
+  }
 
   async function submit() {
     if (selected === null || answer || submitting.current) return;
+    if (deadline !== null && Date.now() >= deadline) {
+      setRemaining(0);
+      return;
+    }
 
     submitting.current = true;
     setSending(true);
@@ -127,11 +156,26 @@ function QuestionCard({ question, number, last, onNext, onReload }: {
     }
   }
 
+  if (duration !== null && deadline === null) {
+    return (
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.title}>Soal {number}</Text>
+        <Text style={styles.description}>Kamu punya {duration} detik untuk mendengarkan audio dan mengirim jawaban. Waktu mulai saat kamu menekan Mulai soal.</Text>
+        <PracticeButton label="Mulai soal" onPress={startQuestion} />
+      </View>
+    );
+  }
+
+  const countdown = remaining === null ? null : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+
   return (
     <View style={styles.card}>
       <Text style={styles.description}>Soal {number}</Text>
+      {countdown !== null && !answer && error !== "stale" && (
+        <Text style={expired ? styles.error : styles.description}>Sisa waktu: {countdown}</Text>
+      )}
       <Text accessibilityRole="header" style={styles.title}>{question.prompt}</Text>
-      {focused && <ListeningAudio url={question.audioUrl} />}
+      {focused && (!expired || !!answer) && <ListeningAudio url={question.audioUrl} />}
       <View style={styles.options}>
         {question.options.map((option, index) => {
           const chosen = selected === index;
@@ -141,8 +185,8 @@ function QuestionCard({ question, number, last, onNext, onReload }: {
             <Pressable
               key={option}
               accessibilityRole="radio"
-              accessibilityState={{ checked: chosen, disabled: sending || !!answer || error === "stale" }}
-              disabled={sending || !!answer || error === "stale"}
+              accessibilityState={{ checked: chosen, disabled: locked }}
+              disabled={locked}
               onPress={() => setSelected(index)}
               style={[styles.option, (chosen || correct) && styles.selected, incorrect && styles.incorrect]}
             >
@@ -177,10 +221,17 @@ function QuestionCard({ question, number, last, onNext, onReload }: {
           <Text accessibilityRole="alert" style={styles.error}>Soal sudah berubah atau tidak tersedia. Muat ulang latihan untuk melihat soal terbaru.</Text>
           <PracticeButton label="Muat ulang latihan" onPress={onReload} />
         </>
+      ) : expired && !sending ? (
+        <>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error === "network" ? "Jawaban gagal dikirim sebelum waktu habis." : "Waktu habis. Soal ini dilewati."}
+          </Text>
+          <PracticeButton label={last ? "Selesai" : "Soal berikutnya"} onPress={onNext} />
+        </>
       ) : (
         <>
           {error && <Text accessibilityRole="alert" style={styles.error}>Jawaban gagal dikirim. Silakan coba lagi.</Text>}
-          <PracticeButton label={sending ? "Memeriksa…" : "Periksa jawaban"} disabled={selected === null || sending} onPress={submit} />
+          <PracticeButton label={sending ? "Memeriksa…" : "Periksa jawaban"} disabled={selected === null || locked} onPress={submit} />
         </>
       )}
     </View>

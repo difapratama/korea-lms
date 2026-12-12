@@ -191,6 +191,7 @@ Contoh body untuk membuat soal:
 {
   "prompt": "Apa yang diminta oleh pembicara?",
   "audioUrl": "https://media.example.com/listening/soal-01.mp3",
+  "durationSeconds": 60,
   "options": ["Membuka pintu", "Menutup pintu", "Membuka jendela", "Menutup jendela"],
   "correctIndex": 1,
   "transcript": "문을 닫아 주세요.",
@@ -200,14 +201,18 @@ Contoh body untuk membuat soal:
 
 `options` harus berisi tepat empat pilihan teks berbeda. Indeks dimulai dari 0: A=0, B=1, C=2, D=3. `transcript` opsional. Untuk menerbitkan, gunakan `id` dari hasil `POST`, lalu kirim ulang body tersebut ke `PUT` dengan tambahan `"status": "PUBLISHED"`. Setiap `PUT` menaikkan `revision`.
 
+`durationSeconds` opsional dan menerima bilangan bulat 1–3600. Nilai `null` berarti tanpa batas waktu. Jika tidak dikirim saat membuat soal, soal tidak memiliki batas waktu; jika tidak dikirim saat mengedit, batas sebelumnya dipertahankan.
+
 ### Siswa
 
 | Method | Path | Perilaku |
 | --- | --- | --- |
-| GET | `/listening/questions` | Daftar soal `PUBLISHED`: `id`, `prompt`, `audioUrl`, `options`, `revision` |
+| GET | `/listening/questions` | Daftar soal `PUBLISHED`: `id`, `prompt`, `audioUrl`, `durationSeconds`, `options`, `revision` |
 | POST | `/listening/questions/:id/answer` | Nilai jawaban: mengembalikan `questionId`, `optionIndex`, `isCorrect`, `correctIndex`, `transcript`, dan `explanation` |
 
 Kedua endpoint dapat digunakan tanpa login. Kirim body seperti `{"optionIndex": 1, "revision": 1}` dengan `revision` dari daftar soal. Jika soal berubah sejak dimuat, jawaban mendapat 409 dan siswa perlu memuat ulang. Soal draft, arsip, atau tidak dikenal mendapat 404 saat dijawab. Endpoint latihan ini mengoreksi jawaban tanpa menyimpan riwayat. Daftar admin maupun publik menerima `offset` (default `0`) dan `limit` (default `20`, maksimum `100`), dengan urutan soal terbaru.
+
+Aplikasi mobile menjalankan hitung mundur untuk soal dengan `durationSeconds`. Endpoint penilaian tidak menyimpan waktu mulai atau memverifikasi batas waktu.
 
 ## Contoh pemeriksaan lokal
 
