@@ -7,7 +7,7 @@ Monorepo Learning Management System untuk persiapan **EPS-TOPIK**, dengan backen
 | Bagian | Teknologi | Kondisi saat ini |
 | --- | --- | --- |
 | `apps/api` | NestJS 12, Prisma 7, PostgreSQL 17 | Auth, health, katalog, pengelolaan materi, progres belajar, dan validasi akses premium |
-| `apps/admin` | Next.js 16.4.6, React 19.3, Tailwind CSS 4 | Login admin dan dashboard terhubung ke API untuk mengelola course, module, dan lesson |
+| `apps/admin` | Next.js 16.4.6, React 19.3, Tailwind CSS 4 | Login admin dan dashboard untuk mengelola Bank Soal Listening lewat API |
 | `apps/mobile` | Expo SDK 58, React Native 0.88.1, Expo Router | Onboarding, register/login, profil, katalog, kurikulum, detail lesson, dan progres course |
 | `infra` | Docker Compose | PostgreSQL lokal |
 | `packages` | Workspace bersama | Masih kosong |

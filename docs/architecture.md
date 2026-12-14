@@ -109,9 +109,9 @@ Migration yang tersedia:
 
 ### Admin
 
-Dashboard di `app/(dashboard)/` berbagi sidebar dan pemeriksaan sesi. Setiap menu punya halaman sendiri: **Ringkasan** (`/`), **Kursus** (`/kursus`), **Materi** (`/materi`), dan **Bank Soal Listening** (`/listening`). Tombol **Kelola Materi** pada daftar kursus membuka halaman Materi dengan kursus terkait sudah dipilih. Halaman `app/login/page.tsx` menggunakan Route Handler sesi yang menyimpan access dan refresh token dalam cookie HttpOnly setelah memeriksa role `ADMIN`. Client di `src/lib/admin-api.ts` memanggil proxy `app/api/backend/[...path]/route.ts`, yang memakai `API_BASE_URL` untuk meneruskan request dan mencoba refresh ketika sesi perlu diperbarui. Alias `@/*` menunjuk root aplikasi.
+Dashboard di `app/(dashboard)/` berbagi sidebar dan pemeriksaan sesi. Sidebar memuat **Ringkasan** (`/`) dan **Bank Soal Listening** (`/listening`). Halaman `app/login/page.tsx` menggunakan Route Handler sesi yang menyimpan access dan refresh token dalam cookie HttpOnly setelah memeriksa role `ADMIN`. Client di `src/lib/admin-api.ts` memanggil proxy `app/api/backend/[...path]/route.ts`, yang memakai `API_BASE_URL` untuk meneruskan request dan mencoba refresh ketika sesi perlu diperbarui. Alias `@/*` menunjuk root aplikasi.
 
-Tampilan dashboard mengadaptasi pola [shadcn/ui `dashboard-01`](https://ui.shadcn.com/blocks#dashboard-01) dengan Tailwind CSS yang sudah ada. Ringkasan menghitung kursus berdasarkan status dari `GET /admin/courses`; pencarian judul/slug dan filter status berjalan di browser.
+Tampilan dashboard mengadaptasi pola [shadcn/ui `dashboard-01`](https://ui.shadcn.com/blocks#dashboard-01) dengan Tailwind CSS yang sudah ada. Ringkasan menyediakan tautan ke Bank Soal Listening.
 
 Pada halaman `/login`, pilihan **Daftar Siswa** mengirim nama, email, dan password ke `POST /api/session/register`. Route Handler meneruskan registrasi ke `POST /auth/register`, lalu mencoba mencabut sesi yang dibuat saat registrasi. Respons web tidak mengirim token atau cookie; siswa masuk menggunakan akun tersebut di aplikasi mobile.
 
@@ -136,7 +136,7 @@ Alias `@/*` menunjuk `src/*`, `@/assets/*` menunjuk `assets/*`. Konfigurasi Expo
 | Area | Status |
 | --- | --- |
 | Register/login/refresh/logout/me | Source backend tersedia |
-| Admin CRUD course/module/lesson | Tersedia di backend dan dashboard admin |
+| Admin CRUD course/module/lesson | Tersedia melalui API |
 | Katalog dan kurikulum publik, lesson gratis | Source backend tersedia |
 | Progres belajar | API kunjungan, penyelesaian, ringkasan course, dan lesson terakhir; mobile mencatat aktivitas dan menampilkan ringkasan course |
 | Akses premium | Backend memeriksa entitlement aktif; belum ada pengelolaan entitlement lewat aplikasi |

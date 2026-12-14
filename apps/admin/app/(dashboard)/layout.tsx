@@ -8,8 +8,6 @@ import { DashboardIcon } from "../dashboard-overview";
 
 const navigation = [
   { path: "/", label: "Ringkasan", icon: "grid" },
-  { path: "/kursus", label: "Kursus", icon: "book" },
-  { path: "/materi", label: "Materi", icon: "draft" },
   { path: "/listening", label: "Bank Soal Listening", icon: "draft" },
 ] as const;
 

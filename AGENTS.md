@@ -14,7 +14,7 @@ Sebelum mengerjakan tugas:
 ## Peta singkat
 
 - `apps/api`: NestJS 12, Prisma 7, PostgreSQL 17; menyediakan auth, katalog, pengelolaan materi, dan progres belajar.
-- `apps/admin`: Next.js 16 App Router, React 19, Tailwind 4; login admin dan pengelolaan course, module, serta lesson lewat API.
+- `apps/admin`: Next.js 16 App Router, React 19, Tailwind 4; login admin dan pengelolaan Bank Soal Listening lewat API.
 - `apps/mobile`: Expo SDK 58, React Native 0.88, Expo Router; autentikasi, katalog, materi, dan progres course lewat API.
 - `infra/docker-compose.yml`: PostgreSQL lokal, port host `5433`.
 - `packages`: masih kosong; belum ada shared types atau SDK.

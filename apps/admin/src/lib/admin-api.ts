@@ -1,35 +1,3 @@
-export type CourseStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-
-export type LessonType = "TEXT" | "VIDEO" | "AUDIO" | "QUIZ";
-
-export type Course = {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  thumbnail: string | null;
-  status: CourseStatus;
-};
-
-export type LearningModule = {
-  id: string;
-  courseId: string;
-  title: string;
-  position: number;
-  lessons: Lesson[];
-};
-
-export type Lesson = {
-  id: string;
-  moduleId: string;
-  title: string;
-  type: LessonType;
-  content: string | null;
-  mediaUrl: string | null;
-  position: number;
-  isFree: boolean;
-};
-
 export type AdminUser = {
   id: string;
   name: string;
