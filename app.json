@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "extra": {
+      "eas": {
+        "projectId": "038d636f-0d21-4b61-9751-6f020b5b61a8"
+      }
+    },
+    "android": {
+      "package": "com.difapratama.korealms"
+    }
+  }
+}
